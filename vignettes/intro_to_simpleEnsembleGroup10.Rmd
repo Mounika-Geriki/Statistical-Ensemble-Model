@@ -1,0 +1,808 @@
+---
+title: "Introduction to simpleEnsembleGroup10"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to simpleEnsembleGroup10}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(simpleEnsembleGroup10)
+```
+
+
+# Introduction
+
+Welcome to the "simpleEnsembleGroup10" package Vignette! This guide is designed to provide a user-friendly introduction to regression analysis in R, particularly for beginners.
+
+The package efficiently handles multiple regression models including linear, logistic, ridge, lasso, elastic net, and random forest. It features comprehensive preprocessing capabilities such as handling missing values, encoding categorical variables, and adjusting response variables for optimal model performance. The package also integrates advanced feature selection using Random Forest metrics and supports techniques like bagging, ensemble methods to enhance prediction accuracy. Users can customize model parameters through interactive prompts, making it adaptable to various datasets for both classification and regression tasks. This flexibility, combined with user-guided method selection, empowers users to fine-tune their predictive modeling strategies within R, ensuring precise and user-tailored analytical outputs.
+
+We'll cover the following functions and concepts:
+
+1. `Preprocessing_nullvalues` : Handle missing values in a dataset.
+
+2. `One_hot_encode` : Encode categorical and factor variables into dummy variables.
+
+3. `Handle_response_variable` : Preprocess the categorical/factor response variable for modeling fit.
+
+4. `Prescreening` : Perform pre-screening for predictors based on the number of predictors and observations.
+
+5. `Simple_regression` : Fit a regression model(both linear and logistic) to the data.
+The linear and logistic model fit depends on the type of response variable.
+
+6. `Ridge_regression_model` : Fit a ridge regression model to the data.
+
+7. `Lasso_regression_model` : Fit a Lasso regression model to the data.
+
+8. `Elasticnet_regression_model` : Fit an Elastic Net regression model to the data.
+
+9. `random_forest` : Train a random forest model for regression or classification tasks.
+
+10. `bootstrap_sample` : The `bootstrap_sample` function draws a bootstrap sample from the given dataset.
+
+11. `predictions_models` : The `predictions_models` function makes predictions using ensemble models for regression or classification tasks.
+
+12. `bagging` : Performs bagging method for regression or classification tasks.
+
+13. `ensemble_models` : Performs ensemble method for regression or classification tasks based on the values specified by the user for various model fits.
+
+14. `process_ensemble` : Performs prediction of the various model fits from the above function and provides the combined result using weighted aggregating/voting method based on the type of response variable 
+
+Let's dive into each function!
+
+# 1. Preprocessing_nullvalues 
+## Introduction
+
+This vignette provides an overview of the `Preprocessing_nullvalues` function, which preprocesses a dataset by handling null (NA) values.
+
+## Overview
+
+Handling missing values is an essential step in data preprocessing to ensure the quality and reliability of analysis results. The `Preprocessing_nullvalues` function replaces missing values in numeric columns with the median of the column, missing values in factor columns with the mode (most common value), and missing values in character columns with the mode.
+
+## Function Description
+
+The `Preprocessing_nullvalues` function takes a data frame containing the dataset to be preprocessed as input and returns a list containing the preprocessed dataset with null values handled.
+
+## Parameters
+
+* `data`: The input data frame containing the variables to be preprocessed for null value handling. 
+
+## Details
+
+This function iterates over each column of the dataset and handles null values based on the data type of the column. For numeric columns, missing values are imputed with the median of the column. For factor columns, missing values are imputed with the mode (most common value), and the column is refactored if necessary to include new levels. For character columns, missing values are imputed with the mode.
+
+## Usage
+
+```{}
+preprocessed_data <- Preprocessing_nullvalues(data)
+
+```
+
+## Example
+
+```{}
+# Load dataset
+data <- read.csv("dataset.csv")
+
+# Preprocess null values
+preprocessed_data <- Preprocessing_nullvalues(data)
+
+```
+
+## Conclusion
+
+The `Preprocessing_nullvalues` function offers a straightforward yet effective solution for handling null (NA) values in a dataset. By replacing missing values with appropriate measures such as the median for numeric columns and the mode for factor and character columns, the function ensures that the dataset remains consistent and suitable for further analysis.
+
+# 2. One_hot_encode
+## Introduction
+
+One-hot encoding is a common technique used in data preprocessing to convert categorical variables into a format that can be provided to machine learning algorithms. This vignette focuses on the `one_hot_encode` function in R, which performs one-hot encoding on categorical variables in a dataset.
+
+## Function Overview
+
+The `one_hot_encode` function converts factor or character columns into dummy variables, creating binary columns for each level of the categorical variable.
+
+## Parameters
+
+* `data` : The input data frame containing the variables to be encoded.
+
+* `ref_data` : Optional reference data frame to define levels for factor columns.
+
+* `max_levels` : The maximum number of levels allowed for a column to be converted into dummy variables. By default `max_levels` are set to 5.
+
+## Return Value
+
+The function returns a data frame with one-hot encoded categorical variables.
+
+## Details
+
+1. The function separates the input data frame into numeric and factor/character columns.
+
+2. It converts character columns to factors using the correct levels from the reference data (if provided) or based on the maximum number of levels criteria.
+
+3. After encoding, it generates a model matrix for the factor variables and appends the original numeric columns to create the final data frame.
+
+## Usage
+
+```{}
+encoded_data <- one_hot_encode(data)
+
+```
+
+## Example
+
+```{}
+# Load dataset
+data <- read.csv("dataset.csv")
+
+# One-hot encode categorical variables
+encoded_data <- one_hot_encode(data)
+
+```
+
+## Conclusion
+
+The `one_hot_encode` function simplifies the process of preparing categorical variables for machine learning tasks. By converting categorical variables into a suitable format for modeling, it enhances the effectiveness of predictive models.
+
+
+# 3.Handle_response_variable
+## Introduction
+
+In data analysis and modeling, it's essential to preprocess the response variable to ensure it's suitable for the proposed model. The `handle_response_variable` function in R provides a convenient way to preprocess the response variable, checking its data type and uniqueness to determine whether it's continuous or categorical.
+
+## Function Overview
+
+The `handle_response_variable` function preprocesses the response variable for modeling purposes, ensuring it meets the requirements of the proposed model.
+
+## Parameters
+
+* `y` : The response variable to be preprocessed.
+
+## Return Value
+
+The function returns the processed response variable.
+
+## Details
+
+1. The function checks the data type and unique values of the response variable.
+
+2. If the response variable is numeric, it determines whether it is continuous or disguised binary (having only 0s and 1s).
+
+3. If the response variable is categorical, it ensures it is binary with exactly two levels.
+
+4. The function returns the processed response variable.
+
+## Example
+
+```{}
+# Load response variable
+y <- read.csv("response.csv")
+
+# Preprocess response variable
+preprocessed_y <- handle_response_variable(y)
+
+```
+
+## Conclusion
+
+The `handle_response_variable` function simplifies the preprocessing of the response variable, ensuring it is in the appropriate format for modeling tasks. By handling both continuous and categorical variables, it enhances the robustness and accuracy of predictive models.
+
+
+# 4.Pre-screening for Predictors in R
+## Introduction
+
+The prescreening function provides a unified approach to feature selection in machine learning, offering methods based on correlation, random forest, or a combination of both. This vignette explains the function's usage and its underlying methods.
+
+## Function Overview
+The prescreening function prompts the user to select a method for feature selection. Supported methods include:
+
+* Correlation-based feature selection
+
+* Combined feature selection (correlation and random forest)
+
+(Please refer the helper functions for description)
+
+## Parameters
+
+* `X` : The predictor matrix.
+
+* `y` : The response variable.
+
+* `K` : Optional parameter specifying the number of top K most informative predictors.
+
+* `res` : Optional parameter specifying user response for determining K value for p >> n case. 
+
+* `res2` : Optional parameter specifying user response for determining the correlation and combined method.
+
+* `cor_threshold` : Optional parameter specifying the correlation threshold value if the combined method is selected.
+
+## Return Value
+
+A list containing the selected predictors, response variable, and selected predictor names.
+
+## Details
+
+1. The function checks if the number of predictors is much greater than the number of observations.
+
+2. If necessary, it prompts the user to specify the number of top K most informative predictors or defaults to 10% of the number of observations.
+
+3. It preprocesses the response variable using the `handle_response_variable`- function.
+
+4. If K is specified, it conducts SURE Independence Screening (SIS) to select the top correlated predictors with the response variable.
+
+5. The function returns the selected predictors, preprocessed response variable, and selected predictor names.
+
+
+## Helper Functions
+
+1. `prescreening_correlation` : This function performs feature selection based on correlation by default or when user specifies 1.
+
+## Parameters
+
+* `X` : Matrix of predictors.
+
+* `y` : Response variable.
+
+* `K`: Number of top K most informative predictors (optional).
+ 
+## Returns
+
+A list containing the selected predictors, response variable, and predictor names.
+
+2. `combined_feature_selection` : This function performs combined feature selection using correlation and random forest when user specifies 2.
+
+## Parameters
+
+* `X` : Matrix of predictors.
+
+* `y` : Response variable.
+
+* `K` : Number of top K most informative predictors (optional).
+
+* `cor_threshold` : Correlation threshold value (optional).
+
+## Returns
+
+A list containing the selected predictors, response variable, and predictor names.
+
+## Example
+
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+
+# Perform pre-screening for predictors
+prescreened_data <- prescreening(X, y)
+
+```
+
+## Conclusion
+
+The `prescreening` function provides a flexible and interactive way to perform feature selection, allowing users to choose between correlation-based filtering, random forest, or a combination of both. By selecting the most informative features, this function helps improve model performance and interpretability..
+
+# 5.Simple Regression Model in R
+## Introduction
+
+The `simple_regression` function in R fits a regression model(linear or logistic) to the provided predictor matrix and response variable. It preprocesses the data by handling null values, performing pre-screening for predictors, and one-hot encoding categorical variables. The type of regression model (linear or logistic) is determined based on the nature of the response variable.
+
+## Function Overview
+
+The `simple_regression` function fits a regression model to predictor and response variables, providing insights into the relationship between predictors and the response.
+
+## Parameters
+
+* `X` : The predictor matrix.
+
+* `y` : The response variable.
+
+* `res` : User response for prescreening method selection (optional).
+
+* `K` : Number of top K most informative predictors (optional).
+
+## Return Value
+
+A list containing the fitted regression model and the names of the predictors used in the model.
+
+## Details
+
+1. The function determines if the response variable is binary to select the appropriate regression model type (logistic or linear).
+
+2. It preprocesses the data by handling null values using the `Preprocessing_nullvalues` function, performing pre-screening for predictors via the `prescreening` function, and one-hot encoding categorical variables using the `one_hot_encode` function.
+
+3. The predictor matrix is converted to a dataframe, including the response variable.
+
+4. Based on the response variable type, either a logistic regression (for binary response) or linear regression (for continuous response) model is fitted.
+
+5. The function returns the fitted regression model and the names of the predictors used.
+
+## Example
+
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+
+# Fit a simple regression model
+regression_model <- simple_regression(X, y)
+
+```
+
+## Conclusion
+
+The `simple_regression` function offers a streamlined approach to fitting regression models, handling data preprocessing tasks and model selection automatically. By leveraging this function, analysts can quickly explore relationships between predictors and response variables, gaining valuable insights for decision-making and further analysis.
+
+# 6.Ridge Regression Model in R
+## Introduction
+
+The `ridge_regression_model` function in R fits a ridge regression model to the provided predictor matrix and response variable. It preprocesses the data by handling null values, performing pre-screening for predictors, and one-hot encoding categorical variables. The type of regression model (regression or classification tasks) is determined based on the nature of the response variable.
+
+## Function Overview
+
+The `ridge_regression_model` function fits a ridge regression model to predictor and response variables, providing a regularized approach to regression analysis.
+
+## Parameters
+
+* `X` : The predictor matrix.
+
+* `y` : The response variable.
+
+* `lambda` : The regularization parameter for ridge regression.
+
+* `res` : User response for prescreening method selection (optional).
+
+* `K` : Number of top K most informative predictors (optional).
+
+## Return Value
+
+A list containing the fitted ridge regression model and the names of the predictors used in the model.
+
+## Details
+
+1. The function determines if the response variable is binary to select the appropriate regression model type (regression or classification).
+
+2. It preprocesses the data by handling null values using the `Preprocessing_nullvalues` function, performing pre-screening for predictors via the `prescreening` function, and one-hot encoding categorical variables using the `one_hot_encode` function.
+
+3. The predictor matrix is converted to a matrix, and the family parameter is determined based on the response variable type.
+
+4. The ridge regression model is fitted using the glmnet function from the glmnet package, with the specified or default lambda value  and alpha set to 0 for Ridge regression.
+
+5. The function returns the fitted ridge regression model and the names of the predictors used.
+
+## Example
+
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+
+# Fit a ridge regression model
+ridge_model <- ridge_regression_model(X, y, lambda = 0.1)
+
+```
+
+## Conclusion
+
+The `ridge_regression_model` function offers a regularized regression approach, providing a balance between model complexity and predictive performance. By incorporating ridge regression, analysts can mitigate overfitting and improve the generalization of their regression models, leading to more robust and reliable results.
+
+# 7.Lasso Regression Model in R
+## Introduction
+
+The `lasso_regression_model` function in R fits a Lasso regression model to the provided predictor matrix and response variable. It preprocesses the data by handling null values, performing pre-screening for predictors, and one-hot encoding categorical variables. The type of regression model (regression or classification) is determined based on the nature of the response variable.
+
+## Function Overview
+
+The `lasso_regression_model` function fits a Lasso regression model to predictor and response variables, providing a regularized approach to regression analysis.
+
+## Parameters
+
+* `X` : The predictor matrix.
+
+* `y` : The response variable.
+
+* `lambda` : The regularization parameter for Lasso regression.
+
+* `res` : User response for prescreening method selection (optional).
+
+* `K` : Number of top K most informative predictors (optional).
+
+## Return Value
+
+A list containing the fitted Lasso regression model and the names of the predictors used in the model.
+
+## Details
+
+1. The function determines if the response variable is binary to select the appropriate regression model type (regression or classification).
+
+2. It preprocesses the data by handling null values using the Preprocessing_nullvalues function, performing pre-screening for predictors via the `prescreening` function, and one-hot encoding categorical variables using the `one_hot_encode` function.
+
+3. The predictor matrix is converted to a matrix, and the family parameter is determined based on the response variable type.
+
+4. The Lasso regression model is fitted using the glmnet function from the glmnet package, with the specified or default lambda value and alpha set to 1 for Lasso regression.
+
+5. The function returns the fitted Lasso regression model and the names of the predictors used.
+
+## Example
+
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+
+# Fit a Lasso regression model
+lasso_model <- lasso_regression_model(X, y, lambda = 0.1)
+
+```
+
+## Conclusion
+
+The `lasso_regression_model` function offers a regularized regression approach, particularly useful for variable selection and handling multicollinearity. By incorporating Lasso regression, analysts can build more interpretable models while improving predictive accuracy and generalization.
+
+# 8.Elastic Net Regression Model in R
+## Introduction
+
+The `elasticnet_regression_model` function in R fits an Elastic Net regression model to the provided predictor matrix and response variable. It preprocesses the data by handling null values, performing pre-screening for predictors, and one-hot encoding categorical variables. The type of regression model (regression or classification) is determined based on the nature of the response variable.
+
+## Function Overview
+
+The `elasticnet_regression_model` function fits an Elastic Net regression model to predictor and response variables, providing a regularized approach to regression analysis with the flexibility of both Lasso and Ridge regression.
+
+## Parameters
+
+* `X` : The predictor matrix.
+
+* `y` : The response variable.
+
+* `lambda` : The regularization parameter for Elastic Net regression.
+
+* `alpha` : The mixing parameter for Elastic Net regression.
+
+* `res` : User response for prescreening method selection (optional).
+
+* `K` : Number of top K most informative predictors (optional).
+
+## Return Value
+
+A list containing the fitted Elastic Net regression model and the names of the predictors used in the model.
+
+## Details
+
+1. The function checks the value of the alpha parameter to determine whether to fit a Lasso regression model (alpha = 1), a Ridge regression model (alpha = 0), or an Elastic Net regression model (0 < alpha < 1).
+
+2. It preprocesses the data by handling null values using the Preprocessing_nullvalues function, performing pre-screening for predictors via the `prescreening` function, and one-hot encoding categorical variables using the `one_hot_encode` function.
+
+3. The predictor matrix is converted to a matrix, and the family parameter is determined based on the response variable type.
+
+4. The Elastic Net regression model is fitted using the glmnet function from the glmnet package, with the specified or default lambda value, alpha, and family.
+
+5. The function returns the fitted Elastic Net regression model and the names of the predictors used.
+
+## Example
+
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+
+# Fit an Elastic Net regression model
+elasticnet_model <- elasticnet_regression_model(X, y, lambda = 0.1, alpha = 0.5)
+
+```
+
+## Conclusion
+
+The `elasticnet_regression_model` function provides a versatile approach to regression modeling by combining Lasso and Ridge regression techniques. By adjusting the alpha parameter, analysts can control the balance between Lasso and Ridge penalties, offering flexibility in handling multicollinearity and variable selection. This function enhances regression analysis by incorporating regularization techniques that improve model interpretability and generalization.
+
+# 9. Random Forest Model
+## Introduction
+
+Train a random forest model for regression or classification tasks.
+
+## Function Overview
+
+This function trains a random forest model using the provided feature matrix and response vector. It can handle both regression and classification tasks.
+
+## Usage
+
+```{}
+random_forest(X, y, ntrees)
+
+```
+
+## Arguments
+
+* `X` : The feature matrix of the training data.
+
+* `y` : The response vector of the training data.
+
+* `ntrees` : The number of trees in the random forest. By default it is set to 500.
+
+## Details
+
+The function preprocesses the data by handling null values, performing pre-screening for predictors, and one-hot encoding categorical variables. It then trains the random forest model using the processed data.
+
+## Return Value
+
+A list containing the trained random forest model and the names of predictors used.
+
+## Examples
+
+```{}
+X_train <- matrix(rnorm(100), ncol = 2)
+y_train <- rnorm(50)
+random_forest(X_train, y_train, ntrees = 100)
+```
+
+## Conclusion 
+
+The `random_forest` function provides a convenient and efficient way to train random forest models for both regression and classification tasks. By encapsulating preprocessing steps such as handling null values, pre-screening predictors, and one-hot encoding categorical variables, the function streamlines the model training process
+
+# 10. Bootstrap Sample Function
+## Introduction
+
+The `bootstrap_sample` function draws a bootstrap sample from the given dataset.
+
+## Usage
+
+```{}
+bootstrap_sample(X, y, n)
+
+```
+
+## Arguments
+
+* `X` : The feature matrix.
+
+* `y` : The response vector.
+
+* `n` : The number of samples to draw.
+
+## Details
+
+This function randomly selects rows from the dataset with replacement to create a bootstrap sample.
+
+## Return Value
+
+A list containing the bootstrap sample of `X` and `y`.
+
+## Examples
+
+```{}
+X <- matrix(rnorm(100), ncol = 2)
+y <- rnorm(50)
+bootstrap_sample(X, y, 20)
+
+```
+
+## Conclusion
+
+This vignette provides an overview of the `bootstrap_sample` function, demonstrating its usage and providing examples for generating bootstrap samples from datasets.
+
+
+# 11. Predictions using Bagging method
+## Introduction
+
+The `predictions_models` function makes predictions using Bagging method for regression or classification tasks.
+
+## Usage
+
+```{}
+predictions_models(X, y, models, model_type, output_type, lambda, K, alpha)
+
+```
+
+## Arguments
+
+* `X` : The feature matrix.
+
+* `y` : The response vector.
+
+* `models` : A list of models to be used for prediction.
+
+* `model_type` : The type of model: "linear", "logistic", "ridge", "lasso", or "elastic_net".
+
+* `output_type` : The type of output: "Regression" or "Classification".
+
+* `lambda` : The lambda value for regularization (default: NULL).
+
+* `K` : Number of predictors to select in the prescreening step (default: NULL).
+
+* `alpha` : The alpha value for elastic net regularization (default: NULL).
+
+## Details
+
+This function iterates over the model provided, makes predictions using specified model, and aggregates the predictions using average or majority vote.
+
+## Return Value
+
+A vector of predictions for regression tasks or a matrix of predicted classes for classification tasks.
+
+## Examples
+
+```{}
+X <- matrix(rnorm(100), ncol = 2)
+y <- rnorm(50)
+models <- list(model1, model2)
+predictions_models(X, y, models, "linear", "Regression")
+
+```
+
+## Conclusion
+
+The `predictions_models` function offers a versatile approach to making predictions using the Bagging method for both regression and classification tasks. By accepting various model types and allowing customization of output type, regularization parameters, and predictors selection, it provides flexibility in modeling. The function's ability to aggregate predictions from multiple models using either average or majority voting enhances predictive accuracy and robustness. Overall, `predictions_models` streamlines the prediction process and facilitates efficient model evaluation and deployment.
+
+
+# 12. Bagging Method
+## Introduction
+
+Perform bagging  method for regression or classification tasks.
+
+## Description
+
+This function implements the bagging ensemble method for both regression and classification tasks. It trains multiple base models on bootstrapped samples of the training data and aggregates their predictions to make the final prediction.
+
+## Usage
+
+```{}
+bagging(X, y, test_x = NULL, test_y = NULL, model_type, n_models, lambda = NULL, K = NULL, alpha = NULL)
+
+```
+
+## Arguments
+
+* `X` : The feature matrix of the training data.
+
+* `y` : The response vector of the training data.
+
+* `test_x` : The feature matrix of the test data (default: NULL).
+
+* `test_y` : The response vector of the test data (default: NULL).
+
+* `model_type` : The type of base model to be used: "linear", "logistic", "ridge", "lasso", or "elastic_net".
+
+* `n_models` : The number of base models to be trained in the ensemble.
+
+* `lambda` : The lambda value for regularization (default: NULL).
+
+* `K` : Number of predictors to select in the prescreening step (default: NULL).
+
+* `alpha` : The alpha value for elastic net regularization (default: NULL).
+
+## Details
+
+This function trains multiple base models using the specified model type and aggregates their predictions to make the final prediction. It also computes variable importance scores based on the frequency of predictor selection across base models.
+
+## Return Value
+
+A list containing predictions and variable importance scores.
+
+## Example
+
+```{}
+X_train <- matrix(rnorm(100), ncol = 2)
+y_train <- rnorm(50)
+X_test <- matrix(rnorm(100), ncol = 2)
+y_test <- rnorm(50)
+bagging(X_train, y_train, test_x = X_test, test_y = y_test, model_type = "ridge", n_models = 5)
+
+```
+
+## Conclusion
+
+The `bagging` function offers a versatile approach to making predictions using the Bagging method for both regression and classification tasks. By accepting various model types and allowing customization of output type, regularization parameters, and predictors selection, it provides flexibility in modeling. The function's ability to aggregate predictions from multiple models using either average or majority voting enhances predictive accuracy and robustness. Overall,  `bagging`streamlines the prediction process and facilitates efficient model evaluation and deployment.
+
+# 13. ensemble_models
+
+## Introduction
+
+The `ensemble_models` function, which is designed to create an ensemble of predictive models for classification or regression tasks. The function allows users to combine multiple machine learning algorithms to improve predictive performance.
+
+## Overview
+The `ensemble_models` function takes as input a dataset (X) containing predictors and a response variable (y). It prompts the user to select from a list of available models and their corresponding parameters. The selected models are then trained on the training data, and their predictions are combined using either averaging or voting.
+
+## Function Description
+The `ensemble_models` function creates an ensemble of predictive models based on user-selected algorithms.
+
+## Parameters
+
+* `X` : A data frame or matrix containing the predictor variables.
+
+* `y` : A vector containing the response variable.
+
+## Return Value
+Returns the combined result.
+
+## Details
+The function prompts the user to select from a list of available models, including simple regression, ridge regression, lasso regression, elastic net regression, and random forest. It then trains each selected model on the provided dataset and combines their predictions using either averaging or voting.
+
+## Helper Functions
+The `ensemble_models` function relies on several helper functions to collect model parameters, fit individual models, and process the ensemble predictions.
+
+* `collect_simple_params` : Collects parameters for regression models(linear or logistic).
+
+* `collect_ridge_params` : Collects parameters for ridge regression models.
+
+* `collect_lasso_params` : Collects parameters for lasso regression models.
+
+* `collect_elastic_net_params` : Collects parameters for elastic net regression models.
+
+* `collect_random_forest_params` : Collects parameters for random forest models.
+
+* `process_ensemble` : Fits individual models and combines predictions to create an ensemble.Please refer to #14 Process Ensemle Function description for details.
+
+## Usage
+```{}
+ensemble_models(X, y)
+
+```
+
+## Example
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+# Fit ensemble model
+results <- ensemble_models(X, y)
+```
+
+## Conclusion
+Ensemble learning is a powerful technique for improving predictive performance by combining the strengths of multiple models. The ensemble_models function provides a convenient way to create ensembles and leverage the diversity of machine learning algorithms.
+
+# 14. process_ensemble
+## Introduction
+Ensemble modeling is a powerful technique in machine learning where multiple models are combined to improve predictive performance. The `process_ensemble` function presented here offers a flexible framework for building ensemble models using various regression techniques.
+
+## Function Overview
+
+The function `process_ensemble` builds an ensemble of regression models based on the provided dataset.
+
+## Parameters
+
+* `X` : Matrix of predictors.
+
+* `y` : Response variable.
+
+* `model_specs` : This includes specifications of the respective models collected from helper functions above in #13
+
+* `threshold` : Optional parameter specifying the threshold probability to predict binary response variable. By default value is set to 0.5. If predicted probability greater than the threshold, the final predicted value will be set to 1, if not the final predicted value will be set to 0.
+
+## Return Value
+
+Combined predictions from the inputted models.
+
+## Details
+
+The `process_ensemble` function allows you to choose from various regression models to include in the ensemble. Supported models include:
+
+* Simple Regression (Linear and Logistic Regression)
+
+* Ridge Regression
+
+* Lasso Regression
+
+* Elastic Net Regression
+
+* Random Forest
+
+## Example
+
+```{}
+# Load predictor matrix and response variable
+X <- read.csv("predictors.csv")
+y <- read.csv("response.csv")
+# Fit ensemble model
+results <- process_ensemble(X, y, model_specs, threshold)
+```
+
+## Conclusion
+
+The `process_ensemble` function provides a convenient way to build ensemble models using different regression techniques. By combining the strengths of multiple models, ensemble learning often leads to more robust and accurate predictions.
+
